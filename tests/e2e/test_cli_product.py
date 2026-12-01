@@ -1,4 +1,5 @@
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -24,11 +25,19 @@ def test_cli_analyze_status_and_report_e2e(tmp_path: Path) -> None:
         capture_output=True,
         text=True,
         check=False,
+        env={**os.environ, "FAS_BUILD_COMMIT": "a" * 40},
     )
     assert analyze.returncode == 2
     payload = json.loads(analyze.stdout)
     analysis_id = payload["analysis"]["id"]
     assert payload["analysis"]["status"] == "PARTIAL"
+    projection = payload["benchmark_projection"]
+    assert projection["schema_version"] == "1.0"
+    assert projection["analysis_status"] == "PARTIAL"
+    assert projection["provenance"]["producer"] == "fas"
+    assert projection["provenance"]["producer_version"] == "0.6.0"
+    assert projection["provenance"]["producer_commit"] == "a" * 40
+    assert projection["findings"] == []
 
     status = subprocess.run(
         [sys.executable, "-m", "fas.cli", "--config", str(config), "--format", "json", "status", analysis_id],
