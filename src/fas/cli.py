@@ -2,6 +2,7 @@
 from __future__ import annotations
 import argparse
 import json
+import os
 from pathlib import Path
 from fas.domain import AttackPath, Finding, Remediation, Snapshot
 from fas.graph import GraphEngine
@@ -9,6 +10,7 @@ from fas.verification import VerificationEngine
 from fas import __version__
 from fas.product import ProductService, load_settings
 from fas.product.tools import discover
+from fas.product.reporting import benchmark_projection
 
 def dump(value: object, fmt: str) -> None:
     if fmt == "json":
@@ -66,6 +68,12 @@ def main(argv: list[str]|None=None) -> int:
         root=Path(args.path).resolve()
         project=service.create_project(args.project or root.name,str(root))
         result=service.analyze_sync(project.id,root)
+        result["benchmark_projection"] = benchmark_projection(
+            result["analysis"],
+            result["findings"],
+            producer_version=__version__,
+            producer_commit=os.environ.get("FAS_BUILD_COMMIT"),
+        )
         dump(result,args.format)
         status=result["analysis"].get("status")
         return 2 if status in {"PARTIAL","FAILED","CANCELLED"} else 0
