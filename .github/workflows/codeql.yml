@@ -34,4 +34,4 @@ jobs:
           languages: python
 
       - name: Analyze
-        uses: github/codeql-action/analyze@4f900f43bc6bfc406aac5f37e402badfc55f9342 # v4
+        uses: github/codeql-action/analyze@85fbd84f16fa50e45d9220231f4d97196476e3bf # v4
