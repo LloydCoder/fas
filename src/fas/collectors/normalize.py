@@ -12,7 +12,7 @@ def _evidence_id(context,observation)->EvidenceId:
     chars=[]
     for _ in range(26):
         chars.append(alphabet[value&31])
-    value>>=5
+        value>>=5
     return f"evidence_{''.join(reversed(chars))}"
 class ObservationNormalizer:
     def normalize(self,observation,context):
