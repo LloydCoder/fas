@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import json
+import os
 from urllib.request import Request, urlopen
 
 TSIC_REVISION = "1740ad6be773dbbd8005d263cff5b553fa684ac3"
@@ -18,7 +19,11 @@ REQUIRED = {
 
 def fetch_json(path: str) -> dict:
     url = f"https://api.github.com/repos/LloydCoder/tinlance-system-integration/contents/{path}?ref={TSIC_REVISION}"
-    request = Request(url, headers={"Accept": "application/vnd.github+json", "User-Agent": "tinlance-fas-tsic"})
+    headers = {"Accept": "application/vnd.github+json", "User-Agent": "tinlance-fas-tsic"}
+    token = os.environ.get("GITHUB_TOKEN")
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    request = Request(url, headers=headers)
     with urlopen(request, timeout=20) as response:
         if response.status != 200:
             raise RuntimeError(f"TSIC contents API returned HTTP {response.status}: {url}")
